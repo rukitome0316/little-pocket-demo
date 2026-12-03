@@ -326,7 +326,7 @@
     font-family: var(--latin); font-weight: 600; font-size: 18px; margin-bottom: 14px;
   }
   .steps h3 { font-size: 17px; margin: 0 0 8px; }
-  .steps p { font-size: 14px; margin: 0; line-height: 1.85; }
+  .steps p { font-size: 14px; margin: 0; line-height: 1.85; } .step-link { display: inline-block; margin-top: 12px; font-weight: 700; font-size: 14px; text-underline-offset: 4px; } .step-link:hover { color: var(--orange); }
 
   /* ---------- フッター ---------- */
   footer { padding: 0 0 48px; }
@@ -386,7 +386,7 @@
 </head>
 <body>
 
-<div class="demo-bar" role="note">ポートフォリオ用のデモサイトです。注文しても商品は届きません（在庫と注文は毎日0時にリセットされます）。</div>
+<div class="demo-bar" role="note">ポートフォリオ用のデモサイトです。注文しても商品は届きません。誰でも閲覧できるデモのため、本物のお名前・ご住所・メールアドレスなどは入力しないでください。</div>
 
 <header class="site-header" id="header">
   <div class="container">
@@ -486,7 +486,7 @@
               <label for="f-email">メールアドレス<span class="req">必須</span></label>
               <input id="f-email" name="email" type="email" maxlength="100" autocomplete="email" placeholder="hanako@example.com">
             </div>
-            <p class="field-note">デモなので、example.com などのダミーで大丈夫です。</p>
+            <p class="field-note">誰でも閲覧できるデモのため、本物の個人情報は入力しないでください（example.com などのダミーで大丈夫です）。</p>
             <div class="field">
               <label for="f-address">ご住所</label>
               <input id="f-address" name="address" maxlength="150" autocomplete="street-address" placeholder="東京都〇〇区〇〇 1-2-3">
@@ -536,7 +536,7 @@
         </li>
         <li class="reveal pop" data-delay="2">
           <h3>在庫を自動で引き当て</h3>
-          <p>在庫が足りるか確かめてから減らします。足りないときは注文を受け付けません。</p>
+          <p>在庫が足りるか確かめてから減らします。足りないときは注文を受け付けません。</p><a class="step-link" href="https://script.google.com/macros/s/AKfycbxa94J8TY0mxiEFlMO5eZKwt4e_EzWzFMhNCOREMnu2IQyxLhtFLYR3vvW88AYGZ5cO5w/exec" target="_blank" rel="noopener">在庫管理画面を見る（デモ）</a>
         </li>
         <li class="reveal pop" data-delay="3">
           <h3>減ってきたら通知</h3>
