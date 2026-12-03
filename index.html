@@ -304,7 +304,7 @@
   @keyframes fly { from { transform: translate(-60px, 40px) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
   .done h3 { font-size: 24px; font-weight: 900; margin: 0 0 12px; }
   .done p { margin: 0 0 8px; }
-  .done .order-id { font-family: var(--latin); font-weight: 600; }
+  .done .order-id { font-family: var(--latin); font-weight: 600; } .done-link { display: inline-block; margin-top: 6px; font-weight: 700; text-underline-offset: 4px; } .done-link:hover { color: var(--orange); }
   .done .btn { margin-top: 24px; }
   .checkout .deco.dots { right: -36px; top: -34px; width: 150px; z-index: 0; }
   .checkout .deco.circle { left: -40px; bottom: 40px; width: 110px; z-index: 0; opacity: .7; }
@@ -480,11 +480,11 @@
           <form id="orderForm" novalidate>
             <div class="field">
               <label for="f-name">お名前<span class="req">必須</span></label>
-              <input id="f-name" name="name" maxlength="50" autocomplete="name" placeholder="山田 花子">
+              <input id="f-name" name="name" maxlength="50" autocomplete="name" placeholder="山田 花子" value="山田 花子">
             </div>
             <div class="field">
               <label for="f-email">メールアドレス<span class="req">必須</span></label>
-              <input id="f-email" name="email" type="email" maxlength="100" autocomplete="email" placeholder="hanako@example.com">
+              <input id="f-email" name="email" type="email" maxlength="100" autocomplete="email" placeholder="hanako@example.com" value="hanako@example.com">
             </div>
             <p class="field-note">誰でも閲覧できるデモのため、本物の個人情報は入力しないでください（example.com などのダミーで大丈夫です）。</p>
             <div class="field">
@@ -510,7 +510,7 @@
             <h3>ご注文を受け付けました</h3>
             <p>注文番号 <span class="order-id" id="doneId"></span></p>
             <p>合計 <strong id="doneTotal"></strong></p>
-            <p style="color:var(--ink-soft);font-size:14px">商品一覧の在庫が減っているのを確認できます。</p>
+            <p style="color:var(--ink-soft);font-size:14px">商品一覧の在庫が減っているのを確認できます。</p><p><a class="done-link" href="https://script.google.com/macros/s/AKfycbyzvN5VBbVz5m907_yGS7E1SknIIhjFjgVq_3CQZuCRvTGPxZrwZnw8BM7IxTeg1jEsog/exec" target="_blank" rel="noopener">在庫管理画面で、入った注文を見てみる</a></p>
             <button type="button" class="btn" id="againBtn">買い物を続ける<span class="arrow" aria-hidden="true"></span></button>
           </div>
         </div>
