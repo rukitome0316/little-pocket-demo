@@ -208,8 +208,8 @@
   .goods-head .deco.burst { left: -36px; top: -30px; width: 64px; }
   .shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px 40px; position: relative; z-index: 1; }
   .item { position: relative; }
-  .item-photo { position: relative; aspect-ratio: 349 / 280; display: grid; place-items: center; margin-bottom: 18px; }
-  .item-photo img { width: 100%; transition: transform .7s var(--ease); }
+  .item-photo { position: relative; aspect-ratio: 349 / 264; display: grid; place-items: center; margin-bottom: 18px; }
+  .item-photo img { width: 100%; height: 100%; object-fit: contain; transition: transform .7s var(--ease); }
   .item:hover .item-photo img { transform: translateY(-8px) rotate(-1.5deg); }
   .item.soldout .item-photo img { filter: grayscale(.8) opacity(.55); }
   .item-body { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 0 10px; }
