@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Pocket 雑貨店（デモサイト）</title>
+<meta name="description" content="LPに置いた注文フォームとGoogleスプレッドシートの在庫管理を連携させたデモサイトです。実際の販売は行っていません。">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /*
+   * リソグラフ印刷（2色刷り）をモチーフにしたデザイン
+   * 青インク・ピンクインク・黄色インクを紙に重ね刷りしたような見た目
+   */
+  :root {
+    --paper: #fbfbf8;
+    --blue: #2f4fa3;      /* 文字と線：青インク */
+    --pink: #ff5fae;      /* 重ね刷り用：蛍光ピンク */
+    --yellow: #ffe14d;    /* 強調：黄色インク */
+    --blue-soft: #dfe5f4;
+    --pink-soft: #ffe1f0;
+    --danger: #c8264f;
+    --display: "Dela Gothic One", "Hiragino Sans", sans-serif;
+    --body: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--blue);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+  }
+  img, svg { display: block; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+
+  .container { width: min(1080px, 100% - 40px); margin-inline: auto; }
+
+  /* ---------- デモ表示 ---------- */
+  .demo-bar {
+    background: var(--yellow);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 8px 0;
+    text-align: center;
+  }
+
+  /* ---------- ヘッダー ---------- */
+  .site-header { padding: 22px 0; }
+  .site-header .container { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .logo { font-family: var(--display); font-size: 20px; text-decoration: none; letter-spacing: .02em; }
+  .header-link {
+    font-weight: 700; text-decoration: none; padding: 8px 18px;
+    border: 2px solid var(--blue); border-radius: 999px;
+  }
+  .header-link:hover { background: var(--blue); color: var(--paper); }
+
+  /* ---------- ヒーロー ---------- */
+  .hero { padding: 24px 0 72px; }
+  .hero .container { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; }
+  .hero h1 {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(36px, 5.6vw, 64px);
+    line-height: 1.22;
+    margin: 0 0 24px;
+    letter-spacing: .01em;
+  }
+  .hero h1 .line { display: block; white-space: nowrap; }
+  .hero h1 .ink {
+    /* 版ずれした2色刷りの文字 */
+    color: var(--blue);
+    text-shadow: 4px 3px 0 var(--pink);
+  }
+  .hero p { font-size: 17px; max-width: 30em; margin: 0 0 32px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font: 700 17px var(--body);
+    color: var(--paper); background: var(--blue);
+    border: 2px solid var(--blue); border-radius: 999px;
+    padding: 14px 30px; text-decoration: none; cursor: pointer;
+    box-shadow: 4px 4px 0 var(--pink);
+    transition: transform .12s, box-shadow .12s;
+  }
+  .btn:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--pink); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: 4px 4px 0 var(--pink); }
+
+  .hero-art { position: relative; aspect-ratio: 1 / 1; }
+  .hero-art svg { width: 100%; height: 100%; }
+  .riso { mix-blend-mode: multiply; }
+
+  /* ---------- 見出し ---------- */
+  section { padding: 72px 0; }
+  .section-title {
+    font-family: var(--display); font-weight: 400;
+    font-size: clamp(28px, 4vw, 40px); line-height: 1.3; margin: 0 0 12px;
+  }
+  .section-lead { margin: 0 0 40px; max-width: 36em; }
+
+  /* ---------- 商品（そのまま数量を選べる棚） ---------- */
+  .shop { background: var(--blue-soft); }
+  .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 24px; }
+  .item {
+    background: var(--paper);
+    border: 2px solid var(--blue);
+    border-radius: 18px;
+    padding: 18px 18px 20px;
+    display: flex; flex-direction: column;
+  }
+  .item.soldout .item-art { opacity: .35; }
+  .item-art {
+    aspect-ratio: 4 / 3; border-radius: 12px; background: var(--pink-soft);
+    display: grid; place-items: center; margin-bottom: 14px; overflow: hidden;
+  }
+  .item-art svg { width: 70%; height: 80%; }
+  .item h3 { font-size: 17px; margin: 0; line-height: 1.5; }
+  .item .price { font-family: var(--display); font-size: 22px; margin: 4px 0 10px; }
+  .item .price small { font-family: var(--body); font-size: 13px; font-weight: 500; }
+  .stock { font-size: 13px; font-weight: 700; margin: 0 0 14px; }
+  .stock.low { color: var(--danger); }
+  .stock.out { color: var(--danger); }
+  .stepper { margin-top: auto; display: flex; align-items: center; gap: 8px; }
+  .stepper button {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 2px solid var(--blue); background: var(--paper); color: var(--blue);
+    font: 700 20px/1 var(--body); cursor: pointer;
+  }
+  .stepper button:hover:not(:disabled) { background: var(--yellow); }
+  .stepper button:disabled { opacity: .3; cursor: not-allowed; }
+  .stepper output { min-width: 2.5em; text-align: center; font-family: var(--display); font-size: 20px; }
+  .shelf-status { padding: 24px; border: 2px dashed var(--blue); border-radius: 18px; background: var(--paper); }
+
+  /* ---------- 注文フォーム ---------- */
+  .order .container { display: grid; grid-template-columns: 1fr 1.2fr; gap: 48px; align-items: start; }
+  .summary {
+    position: sticky; top: 24px;
+    border: 2px solid var(--blue); border-radius: 18px; padding: 24px;
+    background: var(--paper);
+  }
+  .summary h3 { margin: 0 0 12px; font-size: 18px; }
+  .summary ul { list-style: none; margin: 0; padding: 0; }
+  .summary li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--blue); }
+  .summary .empty { color: var(--blue); opacity: .7; }
+  .summary .total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 16px; font-weight: 700; }
+  .summary .total span { font-family: var(--display); font-size: 30px; font-weight: 400; background: linear-gradient(transparent 60%, var(--yellow) 60%); }
+
+  form label { display: block; font-weight: 700; margin-bottom: 18px; }
+  .req { font-size: 12px; color: var(--paper); background: var(--pink); border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
+  input, textarea {
+    display: block; width: 100%; margin-top: 6px;
+    font: 500 16px var(--body); color: var(--blue);
+    background: #fff; border: 2px solid var(--blue); border-radius: 12px; padding: 12px 14px;
+  }
+  input::placeholder, textarea::placeholder { color: #8d9ac2; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .form-note { font-size: 13px; margin: -6px 0 20px; }
+  .error {
+    border: 2px solid var(--danger); color: var(--danger); background: #fff0f3;
+    border-radius: 12px; padding: 12px 14px; margin: 0 0 18px; font-weight: 700;
+  }
+  .done {
+    border: 2px solid var(--blue); border-radius: 18px; padding: 28px; background: var(--yellow);
+  }
+  .done h3 { font-family: var(--display); font-weight: 400; font-size: 26px; margin: 0 0 10px; }
+  .done p { margin: 0 0 16px; }
+  .done .order-id { font-family: var(--display); font-size: 20px; }
+  .spinner {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 3px solid rgba(255,255,255,.4); border-top-color: #fff;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- 仕組みの説明（実際に順番がある流れ） ---------- */
+  .flow { background: var(--blue); color: var(--paper); }
+  .flow .section-title { color: var(--paper); }
+  .flow ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; counter-reset: step; }
+  .flow li {
+    counter-increment: step;
+    border: 2px solid var(--paper); border-radius: 18px; padding: 22px 20px;
+  }
+  .flow li::before {
+    content: counter(step);
+    display: grid; place-items: center;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--yellow); color: var(--blue);
+    font-family: var(--display); font-size: 18px; margin-bottom: 12px;
+  }
+  .flow h3 { margin: 0 0 6px; font-size: 17px; }
+  .flow p { margin: 0; font-size: 14px; line-height: 1.75; }
+  .flow .note { margin-top: 32px; font-size: 14px; }
+
+  /* ---------- フッター ---------- */
+  footer { padding: 40px 0 56px; font-size: 13px; }
+  footer .container { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+  /* ---------- スマホ ---------- */
+  @media (max-width: 860px) {
+    .hero .container, .order .container { grid-template-columns: 1fr; }
+    .hero-art { max-width: 420px; justify-self: center; width: 100%; }
+    .summary { position: static; }
+    .flow ol { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 520px) {
+    section { padding: 56px 0; }
+    .flow ol { grid-template-columns: 1fr; }
+    .header-link { display: none; }
+    .shelf { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .item { padding: 12px 12px 14px; border-radius: 14px; }
+    .item h3 { font-size: 14px; }
+    .item .price { font-size: 18px; }
+    .stepper { gap: 4px; }
+    .stepper button { width: 34px; height: 34px; font-size: 18px; }
+    .stepper output { font-size: 17px; min-width: 1.8em; }
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-bar" role="note">これはポートフォリオ用のデモサイトです。注文しても商品は届きません。在庫と注文は毎日0時にリセットされます。</div>
+
+<header class="site-header">
+  <div class="container">
+    <a class="logo" href="#">Little Pocket 雑貨店</a>
+    <a class="header-link" href="#shop">商品を見る</a>
+  </div>
+</header>
+
+<main>
+  <!-- ヒーロー -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container">
+      <div>
+        <h1 id="hero-title">
+          <span class="line ink">毎日つかう</span>
+          <span class="line ink">ちいさな道具。</span>
+        </h1>
+        <p>手刷りのTシャツ、トートバッグ、マグカップ。少しずつ刷って、なくなったらまた刷る。そんな小さなお店です。</p>
+        <a class="btn" href="#shop">商品をえらぶ</a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 400 400">
+          <!-- ピンク版 -->
+          <g class="riso" fill="var(--pink)">
+            <circle cx="282" cy="118" r="78"/>
+            <rect x="58" y="214" width="150" height="132" rx="10" transform="rotate(-6 133 280)"/>
+          </g>
+          <!-- 黄色版 -->
+          <g class="riso" fill="var(--yellow)">
+            <path d="M210 230h120a10 10 0 0 1 10 10v70a40 40 0 0 1-40 40h-60a40 40 0 0 1-40-40v-70a10 10 0 0 1 10-10z"/>
+          </g>
+          <!-- 青版（線画）：少しずらして重ねる -->
+          <g fill="none" stroke="var(--blue)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Tシャツ -->
+            <path d="M232 62l-34 22 18 34 18-10v94h96v-94l18 10 18-34-34-22c-6 14-24 24-50 24s-44-10-48-24z"/>
+            <!-- トート -->
+            <path d="M68 222h138l-10 128H78z"/>
+            <path d="M104 222c0-46 66-46 66 0"/>
+            <!-- マグ -->
+            <path d="M214 240h116v70a36 36 0 0 1-36 36h-44a36 36 0 0 1-36-36z"/>
+            <path d="M330 258h12a22 22 0 0 1 0 44h-12"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 商品と在庫（スプレッドシートから読み込み） -->
+  <section class="shop" id="shop" aria-labelledby="shop-title">
+    <div class="container">
+      <h2 class="section-title" id="shop-title">商品</h2>
+      <p class="section-lead">数量を選ぶと、下の注文フォームに入ります。在庫はリアルタイムで表示しています。</p>
+      <div class="shelf" id="shelf">
+        <p class="shelf-status">商品を読み込んでいます…</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 注文フォーム -->
+  <section class="order" id="order" aria-labelledby="order-title">
+    <div class="container">
+      <aside class="summary" aria-live="polite">
+        <h3>ご注文内容</h3>
+        <ul id="summaryList"><li class="empty">まだ商品が選ばれていません</li></ul>
+        <div class="total">合計（税込）<span id="summaryTotal">¥0</span></div>
+      </aside>
+
+      <div>
+        <h2 class="section-title" id="order-title">注文する</h2>
+
+        <form id="orderForm" novalidate>
+          <label>お名前<span class="req">必須</span>
+            <input name="name" maxlength="50" autocomplete="name" placeholder="山田 花子">
+          </label>
+          <label>メールアドレス<span class="req">必須</span>
+            <input name="email" type="email" maxlength="100" autocomplete="email" placeholder="hanako@example.com">
+          </label>
+          <p class="form-note">デモなので、example.com などのダミーのアドレスで大丈夫です。</p>
+          <label>電話番号
+            <input name="phone" type="tel" maxlength="20" autocomplete="tel">
+          </label>
+          <label>備考
+            <textarea name="note" rows="3" maxlength="500" placeholder="ラッピング希望など"></textarea>
+          </label>
+          <!-- 迷惑投稿よけ（画面には表示されない） -->
+          <div class="hp" aria-hidden="true">
+            <label>Webサイト<input name="website" tabindex="-1" autocomplete="off"></label>
+          </div>
+
+          <p class="error" id="formError" role="alert" hidden></p>
+          <button type="submit" class="btn" id="submitBtn">注文を確定する</button>
+        </form>
+
+        <div class="done" id="done" hidden tabindex="-1">
+          <h3>ご注文を受け付けました</h3>
+          <p>注文番号 <span class="order-id" id="doneId"></span><br>合計 <strong id="doneTotal"></strong></p>
+          <p>在庫が減ったのを、上の商品一覧で確認できます。</p>
+          <button type="button" class="btn" id="againBtn">もう一度注文する</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- このデモの仕組み -->
+  <section class="flow" aria-labelledby="flow-title">
+    <div class="container">
+      <h2 class="section-title" id="flow-title">このデモの裏側</h2>
+      <p class="section-lead">サーバー代のかからないGoogleのツールだけで、注文から在庫管理までを自動化しています。</p>
+      <ol>
+        <li>
+          <h3>LPから注文</h3>
+          <p>このページのフォームから注文が送られます。デザインはお店のサイトに合わせて自由に作れます。</p>
+        </li>
+        <li>
+          <h3>スプレッドシートに記録</h3>
+          <p>Google Apps Scriptが注文を受け取り、注文内容をGoogleスプレッドシートに保存します。</p>
+        </li>
+        <li>
+          <h3>在庫を自動で引き当て</h3>
+          <p>在庫が足りるか確認してから減らします。足りないときは注文を受け付けません。</p>
+        </li>
+        <li>
+          <h3>減ってきたら通知</h3>
+          <p>在庫が発注点を下回ると、Chatworkに自動で通知が届きます。スタッフは管理画面で入荷や発送を記録します。</p>
+        </li>
+      </ol>
+      <p class="note">お店のホームページ制作と、こうした業務の自動化をまとめてお手伝いしています。</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <span>Little Pocket 雑貨店は架空のお店です（ポートフォリオ用デモ）。</span>
+    <span>LP制作・業務自動化：たかはら</span>
+  </div>
+</footer>
+
+<script>
+  /* ==========================================================
+   * 設定：GASの注文フォーム（order-form）のウェブアプリURLを貼る
+   * ========================================================== */
+  const API_URL = 'ここにGASのウェブアプリURLを貼る';
+
+  /* 商品IDごとのイラスト（ない商品は箱のイラスト） */
+  const ART = {
+    P001: '<path d="M38 18l-22 14 12 22 12-7v63h64V47l12 7 12-22-22-14c-4 9-16 16-34 16s-30-7-34-16z" fill="#fff"/>',
+    P002: '<path d="M38 18l-22 14 12 22 12-7v63h64V47l12 7 12-22-22-14c-4 9-16 16-34 16s-30-7-34-16z" fill="var(--blue)"/>',
+    P003: '<path d="M22 46h96l-8 74H30z" fill="#fff"/><path d="M48 46c0-34 44-34 44 0" fill="none"/>',
+    P004: '<path d="M26 40h72v52a24 24 0 0 1-24 24H50a24 24 0 0 1-24-24z" fill="#fff"/><path d="M98 54h8a16 16 0 0 1 0 32h-8" fill="none"/>',
+  };
+  const DEFAULT_ART = '<path d="M24 46l46-22 46 22v52l-46 22-46-22z" fill="#fff"/><path d="M24 46l46 22 46-22M70 68v52" fill="none"/>';
+
+  const $ = id => document.getElementById(id);
+  const yen = n => '¥' + Number(n).toLocaleString('ja-JP');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const apiReady = () => /^https:\/\/script\.google\.com\/macros\/s\//.test(API_URL);
+
+  let products = [];
+  const cart = {}; // { 商品ID: 数量 }
+
+  /* ---------- 商品の読み込み ---------- */
+  async function loadProducts() {
+    if (!apiReady()) {
+      $('shelf').innerHTML = '<p class="shelf-status">API_URL がまだ設定されていません。index.html の API_URL に、GASのウェブアプリURLを貼ってください。</p>';
+      return;
+    }
+    try {
+      const res = await fetch(API_URL + '?action=products', { method: 'GET' });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error);
+      products = data.products;
+      // 在庫が減って選択数を超えたものは調整
+      Object.keys(cart).forEach(id => {
+        const p = products.find(x => x.id === id);
+        if (!p) delete cart[id];
+        else if (cart[id] > p.stock) cart[id] = p.stock;
+        if (cart[id] === 0) delete cart[id];
+      });
+      renderShelf();
+      renderSummary();
+    } catch (err) {
+      $('shelf').innerHTML = '<p class="shelf-status">商品を読み込めませんでした。時間をおいてページを再読み込みしてください。</p>';
+      console.error(err);
+    }
+  }
+
+  function stockText(p) {
+    if (p.stock <= 0) return '<p class="stock out">在庫切れ</p>';
+    if (p.stock <= 5) return `<p class="stock low">残り${p.stock}点</p>`;
+    return `<p class="stock">在庫 ${p.stock}点</p>`;
+  }
+
+  function renderShelf() {
+    if (!products.length) {
+      $('shelf').innerHTML = '<p class="shelf-status">現在販売中の商品はありません。</p>';
+      return;
+    }
+    $('shelf').innerHTML = products.map(p => {
+      const qty = cart[p.id] || 0;
+      const art = ART[p.id] || DEFAULT_ART;
+      return `
+      <article class="item ${p.stock <= 0 ? 'soldout' : ''}">
+        <div class="item-art" aria-hidden="true">
+          <svg viewBox="0 0 140 140" stroke="var(--blue)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${art}</svg>
+        </div>
+        <h3>${esc(p.name)}</h3>
+        <p class="price">${yen(p.price)}<small>（税込）</small></p>
+        ${stockText(p)}
+        <div class="stepper">
+          <button type="button" data-id="${esc(p.id)}" data-d="-1" aria-label="${esc(p.name)}を1つ減らす" ${qty <= 0 ? 'disabled' : ''}>−</button>
+          <output aria-label="${esc(p.name)}の数量">${qty}</output>
+          <button type="button" data-id="${esc(p.id)}" data-d="1" aria-label="${esc(p.name)}を1つ増やす" ${qty >= p.stock ? 'disabled' : ''}>＋</button>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  $('shelf').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-id]');
+    if (!btn) return;
+    const p = products.find(x => x.id === btn.dataset.id);
+    if (!p) return;
+    const next = Math.max(0, Math.min(p.stock, (cart[p.id] || 0) + Number(btn.dataset.d)));
+    if (next === 0) delete cart[p.id]; else cart[p.id] = next;
+    renderShelf();
+    renderSummary();
+    // 押したボタンにフォーカスを戻す（キーボード操作のため）
+    const again = document.querySelector(`button[data-id="${CSS.escape(p.id)}"][data-d="${btn.dataset.d}"]`);
+    if (again && !again.disabled) again.focus();
+  });
+
+  function cartItems() {
+    return Object.keys(cart).map(id => {
+      const p = products.find(x => x.id === id);
+      return { id, name: p.name, qty: cart[id], subtotal: p.price * cart[id] };
+    });
+  }
+
+  function renderSummary() {
+    const items = cartItems();
+    $('summaryList').innerHTML = items.length
+      ? items.map(i => `<li><span>${esc(i.name)} × ${i.qty}</span><span>${yen(i.subtotal)}</span></li>`).join('')
+      : '<li class="empty">まだ商品が選ばれていません</li>';
+    $('summaryTotal').textContent = yen(items.reduce((s, i) => s + i.subtotal, 0));
+  }
+
+  /* ---------- 注文 ---------- */
+  function showError(msg) {
+    $('formError').textContent = msg;
+    $('formError').hidden = false;
+  }
+
+  $('orderForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('formError').hidden = true;
+    const f = e.target;
+    const val = n => f.elements[n].value.trim();
+    const items = cartItems();
+
+    if (!apiReady()) return showError('API_URL が設定されていないため、注文を送れません。');
+    if (!items.length) return showError('上の商品一覧で、数量を1つ以上選んでください。');
+    if (!val('name')) return showError('お名前を入力してください。');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email'))) return showError('メールアドレスを正しく入力してください。');
+
+    const btn = $('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner" aria-hidden="true"></span>送信中…';
+
+    try {
+      // text/plain で送ると、GAS側で問題なく受け取れる
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          name: val('name'),
+          email: val('email'),
+          phone: val('phone'),
+          note: val('note'),
+          website: f.elements.website.value,
+          items: items.map(i => ({ id: i.id, qty: i.qty })),
+        }),
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error);
+
+      $('doneId').textContent = data.orderId;
+      $('doneTotal').textContent = yen(data.total);
+      f.hidden = true;
+      $('done').hidden = false;
+      $('done').focus();
+      Object.keys(cart).forEach(id => delete cart[id]);
+      await loadProducts();
+    } catch (err) {
+      const network = err instanceof TypeError; // 通信エラー（英語のメッセージは見せない）
+      showError(network || !err.message ? '注文を送信できませんでした。通信状況を確認して、もう一度お試しください。' : err.message);
+      loadProducts(); // 在庫が変わっているかもしれないので更新
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '注文を確定する';
+    }
+  });
+
+  $('againBtn').addEventListener('click', () => {
+    $('orderForm').reset();
+    $('orderForm').hidden = false;
+    $('done').hidden = true;
+    document.getElementById('shop').scrollIntoView();
+  });
+
+  loadProducts();
+</script>
+</body>
+</html>
