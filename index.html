@@ -334,8 +334,10 @@
     box-shadow: 0 30px 80px -30px rgba(58, 87, 151, .5);
   }
   .detail-bg.open .detail { transform: none; }
+  .detail-top { position: absolute; top: 18px; right: 18px; z-index: 5; }
+  .sheet-handle { display: none; }
   .detail-close {
-    position: absolute; top: 18px; right: 18px; width: 44px; height: 44px; border-radius: 50%;
+    position: relative; z-index: 5; width: 44px; height: 44px; border-radius: 50%;
     border: 1.5px solid var(--line); background: #fff; font-size: 22px; line-height: 1; cursor: pointer;
     transition: transform .3s var(--ease), background .3s;
   }
@@ -486,7 +488,26 @@
     .steps { grid-template-columns: 1fr; }
     .checkout .deco.dots { right: -40px; width: 110px; }
     .detail-bg { padding: 0; align-items: end; }
-    .detail { border-radius: 28px 28px 0 0; max-height: 92vh; padding: 36px 20px 28px; }
+    .detail {
+      display: block; border-radius: 28px 28px 0 0; max-height: 92vh; padding: 0 20px 32px;
+      transform: translateY(100%); transition: transform .45s var(--ease);
+      overscroll-behavior: contain;
+    }
+    .detail-bg.open .detail { transform: none; }
+    .detail.dragging { transition: none; }
+    .detail-top {
+      position: sticky; top: 0; right: auto; z-index: 5;
+      display: flex; justify-content: flex-end; align-items: center;
+      height: 60px; margin: 0 -20px 8px; padding: 0 16px;
+      background: var(--paper); border-radius: 28px 28px 0 0;
+      touch-action: none;
+    }
+    .sheet-handle {
+      display: block; position: absolute; left: 50%; top: 12px; translate: -50% 0;
+      width: 44px; height: 5px; border-radius: 999px; background: var(--line);
+    }
+    .detail-close { width: 38px; height: 38px; font-size: 20px; }
+    .detail-photo { margin-bottom: 24px; }
     .guide-head .deco.burst { display: none; }
     .faq-q { font-size: 15.5px; padding: 18px 2px; }
     .faq-a p { padding-left: 42px; font-size: 14.5px; }
@@ -915,7 +936,7 @@
     $('detailRoot').innerHTML = `
       <div class="detail-bg" id="detailBg">
         <div class="detail" role="dialog" aria-modal="true" aria-labelledby="detailTitle" tabindex="-1">
-          <button type="button" class="detail-close" id="detailClose" aria-label="閉じる">×</button>
+          <div class="detail-top"><span class="sheet-handle" aria-hidden="true"></span><button type="button" class="detail-close" id="detailClose" aria-label="閉じる">×</button></div>
           <div class="detail-photo" id="detailPhoto"></div>
           <div id="detailBody"></div>
         </div>
@@ -926,7 +947,52 @@
     requestAnimationFrame(() => $('detailBg').classList.add('open'));
     $('detailClose').focus();
     $('detailBg').addEventListener('click', e => { if (e.target.id === 'detailBg') closeDetail(); });
-    $('detailClose').addEventListener('click', closeDetail);
+    $('detailClose').addEventListener('click', () => closeDetail());
+    enableSheetSwipe($('detailBg').querySelector('.detail'));
+  }
+
+  /* スマホ：シートを下にスワイプで閉じる／写真を左右スワイプで切り替え */
+  function enableSheetSwipe(sheet) {
+    if (!sheet || !matchMedia('(max-width: 600px)').matches) return;
+    let startX = 0, startY = 0, dy = 0, mode = null, onPhoto = false;
+    sheet.addEventListener('touchstart', e => {
+      const t = e.touches[0];
+      startX = t.clientX; startY = t.clientY; dy = 0; mode = null;
+      onPhoto = !!e.target.closest('.gallery-main');
+    }, { passive: true });
+    sheet.addEventListener('touchmove', e => {
+      const t = e.touches[0];
+      const mx = t.clientX - startX, my = t.clientY - startY;
+      if (!mode) {
+        if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+        if (onPhoto && Math.abs(mx) > Math.abs(my)) mode = 'photo';
+        else if (my > 0 && sheet.scrollTop <= 0) mode = 'sheet';
+        else mode = 'scroll';
+      }
+      if (mode === 'sheet') {
+        e.preventDefault();
+        dy = Math.max(0, my);
+        sheet.classList.add('dragging');
+        sheet.style.transform = `translateY(${dy}px)`;
+      }
+    }, { passive: false });
+    sheet.addEventListener('touchend', e => {
+      if (mode === 'sheet') {
+        sheet.classList.remove('dragging');
+        if (dy > 110) { closeDetail(); }
+        else { sheet.style.transform = ''; }
+      } else if (mode === 'photo') {
+        const mx = e.changedTouches[0].clientX - startX;
+        if (Math.abs(mx) > 40) {
+          const p = products.find(x => x.id === detailId);
+          if (p) {
+            const pics = galleryFor(p.name);
+            showPhoto((galleryIndex + (mx < 0 ? 1 : -1) + pics.length) % pics.length, pics, p.name);
+          }
+        }
+      }
+      mode = null;
+    });
   }
 
   function renderGallery() {
@@ -997,8 +1063,14 @@
     detailId = null;
     document.body.style.overflow = '';
     if (!bg) return;
+    const sheet = bg.querySelector('.detail');
+    if (sheet && sheet.style.transform) {
+      // スワイプで動かした位置から、そのまま下へ消す
+      sheet.classList.remove('dragging');
+      sheet.style.transform = 'translateY(100%)';
+    }
     bg.classList.remove('open');
-    setTimeout(() => { $('detailRoot').innerHTML = ''; }, reduceMotion ? 0 : 350);
+    setTimeout(() => { $('detailRoot').innerHTML = ''; }, reduceMotion ? 0 : 420);
     if (restoreFocus && detailReturn && document.contains(detailReturn)) detailReturn.focus();
   }
 
