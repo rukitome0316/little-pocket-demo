@@ -564,7 +564,7 @@
   function photoFor(name) {
     if (/トート/.test(name)) return { photo: 'assets/07_photo-tote.png', thumb: 'assets/10_thumb-tote.png' };
     if (/マグ/.test(name)) return { photo: 'assets/08_photo-mug.png', thumb: 'assets/11_thumb-mug.png' };
-    return { photo: 'assets/06_photo-tshirt.png', thumb: 'assets/06_photo-tshirt.png' };
+    if (/黒|ブラック/.test(name)) return { photo: 'assets/01_photo-tshirt-black.png', thumb: 'assets/01_photo-tshirt-black.png' }; if (/シャツ/.test(name)) return { photo: 'assets/06_photo-tshirt.png', thumb: 'assets/06_photo-tshirt.png' }; if (/ファン|扇風機/.test(name)) return { photo: 'assets/02_photo-handy-fan.png', thumb: 'assets/02_photo-handy-fan.png' }; if (/キーホルダー/.test(name)) return { photo: 'assets/03_photo-keychain.png', thumb: 'assets/03_photo-keychain.png' }; return { photo: 'assets/02_bird-icon.png', thumb: 'assets/02_bird-icon.png' };
   }
 
   const $ = id => document.getElementById(id);
