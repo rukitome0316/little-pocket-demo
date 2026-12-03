@@ -439,6 +439,72 @@
   .step-link { display: inline-block; margin-top: 12px; font-weight: 700; font-size: 14px; text-underline-offset: 4px; }
   .step-link:hover { color: var(--orange); }
 
+  /* 裏側のスクリーンショット（PC：スライドショー／スマホ：各カードの下） */
+  .steps li.is-active { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--ink); }
+  .steps li.is-active::before { background: var(--ink); color: #fff; }
+  .step-shot { display: none; margin: 18px 0 0; }
+  .step-shot img { width: 100%; border-radius: 14px; background: #fff; box-shadow: 0 10px 24px -16px rgba(74,109,181,.6); }
+  .showcase {
+    margin-top: 48px; display: grid; grid-template-columns: 300px 1fr; gap: 48px; align-items: center;
+    padding: 40px; border-radius: 32px; background: var(--cream); border: 1px solid var(--line);
+  }
+  .show-text { position: relative; min-height: 210px; }
+  .show-cap { position: absolute; inset: 0 0 auto; opacity: 0; transform: translateY(8px); transition: opacity .5s var(--ease), transform .5s var(--ease); pointer-events: none; }
+  .show-cap.is-active { position: relative; opacity: 1; transform: none; pointer-events: auto; }
+  .show-num { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: #fff; font-family: var(--latin); font-weight: 600; font-size: 18px; margin-bottom: 14px; }
+  .show-cap h3 { font-size: 19px; margin: 0 0 10px; }
+  .show-cap p { font-size: 14.5px; line-height: 1.9; margin: 0; color: var(--ink-soft); }
+  .show-bars { display: flex; gap: 8px; margin-top: 26px; }
+  .show-bars button {
+    flex: 1; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; position: relative;
+  }
+  .show-bars button::before, .show-bars i {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 5px; margin-top: -2.5px; border-radius: 999px;
+  }
+  .show-bars button::before { background: var(--line); }
+  .show-bars i { background: var(--orange); transform-origin: left; transform: scaleX(0); }
+  .show-bars button.filled i { transform: scaleX(1); }
+  .show-bars button.is-active i { animation: showFill var(--show-ms, 5200ms) linear forwards; }
+  .showcase.paused .show-bars button.is-active i { animation: none; transform: scaleX(1); }
+  @keyframes showFill { to { transform: scaleX(1); } }
+  .show-frame { position: relative; aspect-ratio: 16 / 10; border-radius: 24px; overflow: hidden; transition: background-color .6s var(--ease); }
+  .show-frame[data-step="1"] { background: var(--sky); }
+  .show-frame[data-step="2"] { background: var(--lavender); }
+  .show-frame[data-step="3"] { background: #ffe9da; }
+  .show-frame[data-step="4"] { background: #fbf5c9; }
+  .show-frame img {
+    position: absolute; inset: 0; margin: auto; width: auto; height: auto; max-width: calc(100% - 56px); max-height: calc(100% - 56px);
+    border-radius: 12px; box-shadow: 0 18px 40px -22px rgba(40,60,110,.55);
+    opacity: 0; transform: scale(.97); transition: opacity .6s var(--ease), transform .6s var(--ease);
+  }
+  .show-frame img.is-active { opacity: 1; transform: none; }
+  .show-frame img:not(.is-active) { pointer-events: none; }
+  [data-zoom] { cursor: zoom-in; }
+  [data-zoom]:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+  .step-shot { position: relative; }
+  .step-shot::after {
+    content: "タップで拡大"; position: absolute; right: 8px; bottom: 8px; pointer-events: none;
+    font-size: 11px; font-weight: 700; color: #fff; background: rgba(40,60,110,.72); padding: 3px 9px; border-radius: 999px;
+  }
+  .zoom-bg {
+    position: fixed; inset: 0; z-index: 200; background: rgba(28,40,72,.82);
+    display: flex; flex-direction: column; opacity: 0; transition: opacity .3s var(--ease);
+  }
+  .zoom-bg.open { opacity: 1; }
+  .zoom-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; color: #fff; font-size: 13px; }
+  .zoom-close {
+    flex: none; width: 42px; height: 42px; border-radius: 50%; border: 0; background: #fff; color: var(--ink);
+    font-size: 22px; line-height: 1; cursor: pointer;
+  }
+  .zoom-scroll { flex: 1; overflow: auto; display: flex; padding: 0 24px 32px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .zoom-scroll img {
+    margin: auto; width: auto; height: auto; max-width: min(100%, var(--w)); max-height: calc(100vh - 110px);
+    border-radius: 12px; box-shadow: 0 24px 60px -20px rgba(0,0,0,.6); cursor: zoom-out;
+    transform: scale(.96); transition: transform .3s var(--ease);
+  }
+  .zoom-bg.open .zoom-scroll img { transform: none; }
+  .zoom-hint { opacity: .85; }
+
   /* ---------- フッター ---------- */
   footer { padding: 0 0 48px; }
   .footer-logo { display: flex; align-items: center; gap: 28px; }
@@ -455,6 +521,8 @@
     .checkout-panel { grid-template-columns: 1fr; padding: 56px 32px; gap: 48px; }
     .checkout-panel .divider { height: 1px; }
     .steps { grid-template-columns: 1fr 1fr; }
+    .showcase { grid-template-columns: 1fr; gap: 28px; padding: 32px; }
+    .show-text { min-height: 0; }
     .guide .container { grid-template-columns: 1fr; gap: 32px; }
     .guide-head { position: static; }
     .detail { grid-template-columns: 1fr; gap: 24px; padding: 40px 32px; }
@@ -486,6 +554,12 @@
     .field { grid-template-columns: 1fr; gap: 6px; }
     .field-note { margin-left: 0; }
     .steps { grid-template-columns: 1fr; }
+    .showcase { display: none; }
+    .step-shot { display: block; }
+    .zoom-scroll { padding: 0 16px 24px; }
+    .zoom-scroll img { max-width: none; max-height: none; width: min(var(--w), 860px); margin: auto 0; }
+    .steps li.is-active { box-shadow: none; }
+    .steps li.is-active::before { background: #fff; color: inherit; }
     .checkout .deco.dots { right: -40px; width: 110px; }
     .detail-bg { padding: 0; align-items: end; }
     .detail {
@@ -708,23 +782,58 @@
         <p>サーバー代のかからないGoogleのツールで、注文から在庫管理までを自動化しています。</p>
       </div>
       <ol class="steps">
-        <li class="reveal pop">
+        <li class="reveal pop" data-step="1">
           <h3>サイトから注文</h3>
           <p>このページのカートから注文が送られます。見た目はお店に合わせて自由に作れます。</p>
+          <figure class="step-shot"><img data-zoom tabindex="0" role="button" src="assets/behind/01_order.webp" alt="カートに商品が入った注文画面のスクリーンショット" width="1077" height="740" loading="lazy" decoding="async"></figure>
         </li>
-        <li class="reveal pop" data-delay="1">
+        <li class="reveal pop" data-step="2" data-delay="1">
           <h3>スプレッドシートに記録</h3>
           <p>Google Apps Scriptが注文を受け取り、Googleスプレッドシートに保存します。</p>
+          <figure class="step-shot"><img data-zoom tabindex="0" role="button" src="assets/behind/02_sheet.webp" alt="注文が記録されたスプレッドシートのスクリーンショット" width="1200" height="286" loading="lazy" decoding="async"></figure>
         </li>
-        <li class="reveal pop" data-delay="2">
+        <li class="reveal pop" data-step="3" data-delay="2">
           <h3>在庫を自動で引き当て</h3>
           <p>在庫が足りるか確かめてから減らします。足りないときは注文を受け付けません。</p><a class="step-link" href="https://script.google.com/macros/s/AKfycbyzvN5VBbVz5m907_yGS7E1SknIIhjFjgVq_3CQZuCRvTGPxZrwZnw8BM7IxTeg1jEsog/exec" target="_blank" rel="noopener">在庫管理画面を見る（デモ）</a>
+          <figure class="step-shot"><img data-zoom tabindex="0" role="button" src="assets/behind/03_admin.webp" alt="在庫管理画面のスクリーンショット" width="1035" height="747" loading="lazy" decoding="async"></figure>
         </li>
-        <li class="reveal pop" data-delay="3">
+        <li class="reveal pop" data-step="4" data-delay="3">
           <h3>減ってきたら通知</h3>
           <p>在庫が発注点を下回ると、LINE・メール・Chatworkなど、お好きなツールに通知が届く設定も承ります。</p>
+          <figure class="step-shot"><img data-zoom tabindex="0" role="button" src="assets/behind/04_chatwork.webp" alt="Chatworkに届いた在庫アラートのスクリーンショット" width="1200" height="271" loading="lazy" decoding="async"></figure>
         </li>
       </ol>
+      <div class="showcase reveal" id="showcase">
+        <div class="show-text">
+          <div class="show-cap is-active" data-step="1">
+            <span class="show-num">1</span>
+            <h3>サイトから注文</h3>
+            <p>カートに商品を入れて、お名前とメールアドレスを入れたら「注文を確定する」。入力内容はそのままGoogle Apps Scriptに届きます。</p>
+          </div>
+          <div class="show-cap" data-step="2">
+            <span class="show-num">2</span>
+            <h3>スプレッドシートに記録</h3>
+            <p>注文1件ごとに、日時・お名前・商品・数量・小計が「注文」シートに自動で追記されます。いつものスプレッドシートで、そのまま集計もできます。</p>
+          </div>
+          <div class="show-cap" data-step="3">
+            <span class="show-num">3</span>
+            <h3>在庫を自動で引き当て</h3>
+            <p>お店側は在庫管理画面で、在庫数・発注点・未対応の注文をひと目で確認。入出庫や商品の編集もここからできます。</p>
+          </div>
+          <div class="show-cap" data-step="4">
+            <span class="show-num">4</span>
+            <h3>減ってきたら通知</h3>
+            <p>発注点を下回った商品があると、Chatworkにアラートが届きます。LINEやメールなど、ふだん使っているツールにも変更できます。</p>
+          </div>
+          <div class="show-bars"><button type="button" data-step="1" aria-label="1の画面を表示"><i></i></button><button type="button" data-step="2" aria-label="2の画面を表示"><i></i></button><button type="button" data-step="3" aria-label="3の画面を表示"><i></i></button><button type="button" data-step="4" aria-label="4の画面を表示"><i></i></button></div>
+        </div>
+        <div class="show-frame" data-step="1">
+          <img src="assets/behind/01_order.webp" alt="カートに商品が入った注文画面のスクリーンショット" width="1077" height="740" loading="lazy" decoding="async" data-zoom tabindex="0" role="button" data-step="1" class="is-active">
+          <img src="assets/behind/02_sheet.webp" alt="注文が記録されたスプレッドシートのスクリーンショット" width="1200" height="286" loading="lazy" decoding="async" data-zoom tabindex="0" role="button" data-step="2">
+          <img src="assets/behind/03_admin.webp" alt="在庫管理画面のスクリーンショット" width="1035" height="747" loading="lazy" decoding="async" data-zoom tabindex="0" role="button" data-step="3">
+          <img src="assets/behind/04_chatwork.webp" alt="Chatworkに届いた在庫アラートのスクリーンショット" width="1200" height="271" loading="lazy" decoding="async" data-zoom tabindex="0" role="button" data-step="4">
+        </div>
+      </div>
     </div>
   </section>
 </main>
@@ -1176,6 +1285,95 @@
     });
   }
   observeReveals(document);
+
+  // スクリーンショットをタップ（クリック）で拡大
+  (function () {
+    let box = null, back = null;
+    function open(img) {
+      back = img;
+      box = document.createElement('div');
+      box.className = 'zoom-bg';
+      box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', img.alt);
+      const wide = matchMedia('(max-width: 600px)').matches;
+      box.innerHTML = `<div class="zoom-bar"><span class="zoom-hint">${wide ? '横にスクロールして見られます' : ''}</span>
+        <button type="button" class="zoom-close" aria-label="閉じる">×</button></div>
+        <div class="zoom-scroll"><img src="${img.currentSrc || img.src}" alt="${esc(img.alt)}" style="--w:${img.getAttribute('width')}px"></div>`;
+      document.body.appendChild(box);
+      document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => box.classList.add('open'));
+      box.addEventListener('click', e => { if (e.target.tagName !== 'IMG' || !wide) close(); });
+      box.querySelector('.zoom-close').focus();
+    }
+    function close() {
+      if (!box) return;
+      const b = box; box = null;
+      b.classList.remove('open');
+      setTimeout(() => b.remove(), reduceMotion ? 0 : 300);
+      document.body.style.overflow = '';
+      if (back) back.focus({ preventScroll: true });
+    }
+    document.addEventListener('click', e => {
+      const img = e.target.closest('img[data-zoom]');
+      if (img) open(img);
+    });
+    document.addEventListener('keydown', e => {
+      if (box && (e.key === 'Escape' || e.key === 'Tab')) { if (e.key === 'Escape') close(); else { e.preventDefault(); box.querySelector('.zoom-close').focus(); } return; }
+      const img = e.target.closest && e.target.closest('img[data-zoom]');
+      if (img && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(img); }
+    });
+  })();
+
+  // このデモの裏側：スクリーンショットのスライドショー（カードにマウスを乗せると、その番号で止まる）
+  (function () {
+    const show = $('showcase');
+    if (!show) return;
+    const cards = [...document.querySelectorAll('.steps li[data-step]')];
+    const caps = [...show.querySelectorAll('.show-cap')];
+    const imgs = [...show.querySelectorAll('.show-frame img')];
+    const bars = [...show.querySelectorAll('.show-bars button')];
+    const frame = show.querySelector('.show-frame');
+    const desktop = matchMedia('(min-width: 601px)');
+    let cur = 1, hold = false, visible = false;
+
+    function go(n) {
+      cur = n;
+      const set = el => el.classList.toggle('is-active', +el.dataset.step === n);
+      caps.forEach(set); imgs.forEach(set);
+      frame.dataset.step = n;
+      cards.forEach(c => c.classList.toggle('is-active', desktop.matches && +c.dataset.step === n));
+      bars.forEach(b => {
+        const s = +b.dataset.step;
+        b.classList.remove('is-active');
+        b.classList.toggle('filled', s < n);
+        b.setAttribute('aria-pressed', s === n);
+      });
+      const active = bars[n - 1];
+      void active.offsetWidth;          // アニメーションを最初からやり直す
+      active.classList.add('is-active');
+    }
+    function sync() { show.classList.toggle('paused', hold || reduceMotion || !visible); }
+
+    bars.forEach(b => b.addEventListener('animationend', e => { if (e.animationName === 'showFill' && !hold) go(cur % 4 + 1); }));
+    bars.forEach(b => b.addEventListener('click', () => go(+b.dataset.step)));
+
+    cards.forEach(c => {
+      const n = +c.dataset.step;
+      const enter = () => { if (!desktop.matches) return; hold = true; go(n); sync(); };
+      const leave = () => { hold = false; go(cur); sync(); };
+      c.addEventListener('mouseenter', enter);
+      c.addEventListener('mouseleave', leave);
+      c.addEventListener('focusin', enter);
+      c.addEventListener('focusout', e => { if (!c.contains(e.relatedTarget)) leave(); });
+    });
+    show.addEventListener('mouseenter', () => { hold = true; sync(); });
+    show.addEventListener('mouseleave', () => { hold = false; go(cur); sync(); });
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) go(cur); sync(); }, { threshold: 0.3 }).observe(show);
+    } else { visible = true; }
+    desktop.addEventListener('change', () => go(cur));
+    go(1); sync();
+  })();
 
   // ヘッダーの縮小と、装飾パーツのゆるい視差
   const header = $('header');
